@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рамазан 2026 - КУУ Нарын Кампусу</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --main-green: #2d6a4f; --white: #ffffff; --gold: #ffc107; }
+        body { background-color: #f4f9f6; font-family: 'Segoe UI', sans-serif; transition: 0.3s; }
+        body.dark-mode { background-color: #121212; color: #e0e0e0; }
+        .dark-mode .app-shell { background: #1e1e1e; }
+        .dark-mode .table, .dark-mode .namaz-card, .dark-mode .btn-reg { background: #252525; color: white; border-color: #444; }
+
+        .app-shell { max-width: 500px; margin: 0 auto; background: var(--white); min-height: 100vh; box-shadow: 0 0 40px rgba(0,0,0,0.1); border-radius: 15px; overflow: hidden; }
+        .page { display: none; padding: 20px; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .welcome-header { background: linear-gradient(135deg, var(--main-green), #1b4332); padding: 40px 20px; border-radius: 0 0 50px 50px; text-align: center; color: var(--white); }
+        
+        /* ОБЛАСТТАРДЫН ТИЗМЕСИ */
+        .region-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px; }
+        .btn-reg { background: white; border: 2px solid var(--main-green); color: var(--main-green); padding: 12px; border-radius: 15px; font-weight: 700; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .btn-reg:active { transform: scale(0.95); }
+        
+        .clock-card { background: var(--main-green); border-radius: 30px; padding: 25px 15px; color: var(--white); text-align: center; margin-bottom: 20px; }
+        .time-now { font-size: 3rem; font-weight: 900; }
+        
+        .namaz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+        .namaz-card { background: #f0f7f3; padding: 8px; border-radius: 12px; text-align: center; border: 1px solid #e0e0e0; }
+        .namaz-time { font-weight: 800; color: var(--main-green); display: block; font-size: 14px; }
+        .namaz-name { font-size: 10px; text-transform: uppercase; color: #666; font-weight: bold; }
+
+        .table-wrap { max-height: 280px; overflow-y: auto; border-radius: 15px; border: 1px solid #eee; }
+        .tasbih-wrap { background: #f0f7f3; border-radius: 25px; padding: 20px; text-align: center; border: 2px dashed var(--main-green); }
+        #counter { font-size: 3rem; font-weight: 900; color: var(--main-green); }
+        .tasbih-btn { width: 80px; height: 80px; border-radius: 50%; border: none; background: var(--main-green); color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <div id="p1" class="page active">
+        <div class="welcome-header shadow">
+            <h2>РАМАЗАН 2026</h2>
+            <p>Кыргызстандын бардык областтары</p>
+        </div>
+        <div class="region-grid mt-4">
+            <button class="btn-reg" onclick="openApp('Ош', 12)">Ош</button>
+            <button class="btn-reg" onclick="openApp('Жалал-Абад', 10)">Жалал-Абад</button>
+            <button class="btn-reg" onclick="openApp('Нарын', 0)">Нарын</button>
+            <button class="btn-reg" onclick="openApp('Ысык-Көл', -10)">Ысык-Көл</button>
+            <button class="btn-reg" onclick="openApp('Талас', 8)">Талас</button>
+            <button class="btn-reg" onclick="openApp('Баткен', 18)">Баткен</button>
+            <button class="btn-reg" onclick="openApp('Чүй', 7)">Чүй</button>
+        </div>
+        <footer class="text-center mt-4 small text-muted">Жусуп Баласагын атындагы Кыргыз Универсетинин 
+            Нарын Кампусу
+        ЧЕТ ТИЛДЕРДИ ЖАНА КОМПЬЮТЕРДИК СИСТЕМАЛАРДЫ 
+          ПРОГРАММАЛОО КОЛЛЕДЖИ </footer>
+    </div>
+
+    <div id="p2" class="page">
+        <div class="d-flex justify-content-between mb-3 align-items-center">
+            <button class="btn btn-sm btn-outline-success px-3" onclick="goToPage('p1')">← Арткы</button>
+            <span id="loc" class="fw-bold text-success fs-5">Шаар</span>
+            <button onclick="toggleTheme()" style="background:none; border:none; font-size:22px;">🌙</button>
+        </div>
+
+        <div class="clock-card shadow">
+            <div class="time-now" id="clock">00:00:00</div>
+            <div id="timer-label" class="small fw-bold text-warning mt-2">ЭСЕПТӨӨ...</div>
+        </div>
+
+        <div class="namaz-grid" id="namaz-times">
+            <div class="namaz-card"><span class="namaz-name">Багымдат</span><span class="namaz-time" id="n1">--:--</span></div>
+            <div class="namaz-card"><span class="namaz-name">Күн</span><span class="namaz-time" id="n2">--:--</span></div>
+            <div class="namaz-card"><span class="namaz-name">Бешим</span><span class="namaz-time" id="n3">--:--</span></div>
+            <div class="namaz-card"><span class="namaz-name">Аср</span><span class="namaz-time" id="n4">--:--</span></div>
+            <div class="namaz-card"><span class="namaz-name">Шам</span><span class="namaz-time" id="n5">--:--</span></div>
+            <div class="namaz-card"><span class="namaz-name">Куптан</span><span class="namaz-time" id="n6">--:--</span></div>
+        </div>
+
+        <div class="table-wrap shadow-sm">
+            <table class="table table-sm text-center m-0">
+                <thead class="table-dark"><tr><th>Күн</th><th>Саар</th><th>Ифтар</th></tr></thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-warning w-100 mt-3 py-3 rounded-4 fw-bold shadow" onclick="goToPage('p3')">🤲 ЗИКИР ЖАНА ДУБАЛАР</button>
+    </div>
+
+    <div id="p3" class="page">
+        <div class="d-flex justify-content-between mb-4 align-items-center">
+            <button class="btn btn-sm btn-outline-success px-3" onclick="goToPage('p2')">← Артка</button>
+            <h5 class="fw-bold m-0 text-success">Зикир / Дуба</h5>
+        </div>
+        <div class="tasbih-wrap shadow-sm mb-4">
+            
+            <span id="counter" class="d-block">0</span>
+            <button class="tasbih-btn shadow" onclick="countZikir()">БАС</button>
+            <br><button class="btn btn-sm text-muted mt-3" onclick="resetZikir()">нөлгө түшүрүү</button>
+        </div>
+        <div class="p-3 bg-light rounded-4 border-start border-success border-4 mb-3 text-start">
+            <b class="text-success small">Ниет:</b><br>
+            <small><i>"Навайту ан асуума савма шахри рамазаана минал фажри илал магриби, халисан лиллаахи таъаалаа."</i></small>
+        </div>
+        <div class="p-3 bg-light rounded-4 border-start border-danger border-4 text-start">
+            <b class="text-danger small">Ооз ачуу:</b><br>
+            <small><i>"Аллоохумма лака сумту, ва бика ааманту, ва алайка таваккалту, ва алаа ризкика афтарту."</i></small>
+        </div>
+    </div>
+</div>
+
+<script>
+    const baseSahar = ["06:12", "06:11", "06:09", "06:08", "06:06", "06:04", "06:03", "06:01", "05:59", "05:58", "05:56", "05:54", "05:52", "05:51", "05:49", "05:47", "05:45", "05:43", "05:41", "05:40", "05:38", "05:36", "05:34", "05:32", "05:30", "05:28", "05:26", "05:24", "05:22", "05:20"];
+    const baseIftar = ["18:38", "18:39", "18:40", "18:41", "18:42", "18:44", "18:45", "18:46", "18:47", "18:48", "18:50", "18:51", "18:52", "18:53", "18:54", "18:55", "18:57", "18:58", "18:59", "19:00", "19:01", "19:02", "19:04", "19:05", "19:06", "19:07", "19:08", "19:09", "19:10", "19:14"];
+    
+    let curSahar = "", curIftar = "", cityOffset = 0;
+
+    function addMins(t, m) {
+        let [hh, mm] = t.split(':').map(Number);
+        let d = new Date(0,0,0, hh, mm + m);
+        return d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
+    }
+
+    function openApp(city, offset) {
+        document.getElementById('loc').innerText = city;
+        cityOffset = offset;
+        goToPage('p2');
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const b = document.getElementById('rows'); b.innerHTML = '';
+        const today = new Date();
+        for (let i = 0; i < 30; i++) {
+            let dt = new Date(2026, 1, 18 + i);
+            let s = addMins(baseSahar[i], cityOffset);
+            let f = addMins(baseIftar[i], cityOffset);
+            let isT = today.getDate() === dt.getDate() && today.getMonth() === dt.getMonth();
+            if (isT) { 
+                curSahar = s; curIftar = f; 
+                document.getElementById('n1').innerText = s;
+                document.getElementById('n2').innerText = addMins(s, 95);
+                document.getElementById('n3').innerText = "13:06";
+                document.getElementById('n4').innerText = "16:48";
+                document.getElementById('n5').innerText = f;
+                document.getElementById('n6').innerText = addMins(f, 85);
+            }
+            b.innerHTML += `<tr class="${isT ? 'table-success fw-bold' : ''}"><td>${i+1}</td><td>${s}</td><td>${f}</td></tr>`;
+        }
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString('it-IT');
+        if (curSahar && curIftar) {
+            const [sh, sm] = curSahar.split(':').map(Number);
+            const [ih, im] = curIftar.split(':').map(Number);
+            const sD = new Date(); sD.setHours(sh, sm, 0);
+            const iD = new Date(); iD.setHours(ih, im, 0);
+            let target, label;
+            if (now < sD) { target = sD; label = "СААРЛЫККА"; }
+            else if (now < iD) { target = iD; label = "ИФТАРГА"; }
+            else { target = new Date(sD.getTime() + 86400000); label = "СААРЛЫККА"; }
+            const diff = target - now;
+            const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+            document.getElementById('timer-label').innerText = `${label} КАЛДЫ: ${h}с ${m}м ${s}с`;
+        }
+    }
+
+    function goToPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    let zikir = parseInt(localStorage.getItem('zk_count')) || 0;
+    document.getElementById('counter').innerText = zikir;
+    function countZikir() { zikir++; document.getElementById('counter').innerText = zikir; localStorage.setItem('zk_count', zikir); if(navigator.vibrate) navigator.vibrate(50); }
+    function resetZikir() { if(confirm("Нөлгө түшүрөсүзбү?")) { zikir=0; document.getElementById('counter').innerText=0; localStorage.setItem('zk_count',0); } }
+    function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+    setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
